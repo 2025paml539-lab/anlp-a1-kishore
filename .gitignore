@@ -15,3 +15,6 @@ submission/*.zip
 # OS / editor
 .DS_Store
 .vscode/
+
+# report build intermediates
+report/report.html

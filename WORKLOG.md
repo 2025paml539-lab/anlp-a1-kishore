@@ -8,12 +8,12 @@ Single source of truth for status. If this file and `PROJECT_PLAN.md` disagree, 
 |---|---|---|
 | 0 | Environment, models, dataset check, repository | ✅ 26 Dec |
 | 1 | Part A: formulation and EDA | ✅ 26 Dec |
-| 2 | Part B: pre-processing and tokenizers | ⏳ |
-| 3 | Part C: representations and classification | ⏳ |
-| 4 | Part D: semantic search and embedding analysis | ⏳ |
-| 5 | Restart-and-run check | ⏳ |
-| 6 | Report PDF | ⏳ |
-| 7 | Submission README and ZIP | ⏳ |
+| 2 | Part B: pre-processing and tokenizers | ✅ 26 Dec |
+| 3 | Part C: representations and classification | ✅ 26 Dec |
+| 4 | Part D: semantic search and embedding analysis | ✅ 26 Dec |
+| 5 | Restart-and-run check | ✅ 26 Dec |
+| 6 | Report PDF | ✅ 26 Dec |
+| 7 | Submission README and ZIP | ✅ 26 Dec |
 | 8 | Student review and Taxila upload | ⏳ (Kishore) |
 
 ## 26 Dec 2026
@@ -43,3 +43,19 @@ Single source of truth for status. If this file and `PROJECT_PLAN.md` disagree, 
   emoji 3.3 %, emoticon 2.6 %, elongated 1.5 %.
 - Split: stratified 80/20, seed 42 → train 11,521 / test 2,881. No text in both.
 - Outputs: `artifacts/results/a_*.csv|json`, `artifacts/figures/a_*.png`, `versions.json`.
+
+### Parts B, C, D, report and ZIP done (26 Dec)
+
+- Found a second substitution: "Flight Booking Problems" replaced "booking" (as well as "Cancelled Flight" and
+  "Late Flight"); 1,552 tweets repaired in total. Runs of one emoji are cut to 2 (one tweet had 32 × 🙏).
+- Tokenizers (cleaned train): word-level 9,802 vocab, 18.9 tokens/tweet, 30.1 % of test tweets contain an unseen word;
+  WordPiece 30,522 (8,266 used), 23.7; byte-level BPE 50,257 (8,623 used), 23.7; no unknown token for either.
+- Classification (test): R1 0.779 / 0.743, **R2 0.801 / 0.762**, R3 0.750 / 0.715, R4 0.784 / 0.752 (acc / macro-F1).
+  R4 is not best overall (brief expected it to be); it has the best neutral F1 (0.651). Reported as found.
+  Tuning C by 5-fold CV changed nothing material (R2 0.763, R4 0.752), so defaults are kept for a like-for-like comparison.
+- Stop-word ablation on R2: 0.762 → 0.755 (keep negations) → 0.748 (full NLTK list); on negation tweets 0.654 → 0.611.
+- Search label agreement@5 over 1,565 negative test complaints: R4 0.448, R3 0.323, R2 0.259, random 0.180.
+- Report `report/2025paml539_ANLP_A1_Report.pdf`, 4 pages, built from `report/report.md` by `build_report.py`
+  (tables generated from `artifacts/results`). Recommendation 182 words.
+- Clean-folder test: notebook + Tweets.csv only, nbconvert execute, 85 s, identical headline numbers.
+- `submission/2025paml539_ANLP_A1.zip` = notebook + report PDF + README.md.

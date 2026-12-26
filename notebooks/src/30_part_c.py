@@ -162,6 +162,7 @@ for ax, name in zip(axes, features):
     cms[name] = cm.tolist()
     ConfusionMatrixDisplay(cm, display_labels=LABELS).plot(ax=ax, cmap="Blues", colorbar=False, values_format="d")
     ax.set_title(f"{name}\nacc {results.loc[name, 'accuracy']:.3f} · macro-F1 {results.loc[name, 'macro-F1']:.3f}")
+    ax.grid(False)                      # the seaborn grid would cross the cell values
     ax.set_xlabel("predicted")
     ax.set_ylabel("true" if ax is axes[0] else "")
 plt.tight_layout()
