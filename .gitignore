@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data: Tweets.csv is downloaded from Kaggle (see data/README.md), not stored in Git
+data/raw/*.csv
+data/raw/*.sqlite
+
+# Large or generated files
+artifacts/**/*.npy
+submission/*.zip
+
+# OS / editor
+.DS_Store
+.vscode/
