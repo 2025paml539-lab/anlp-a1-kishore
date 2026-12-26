@@ -1,0 +1,31 @@
+query,representation,rank,cosine,text,airline_sentiment,negativereason,shared words
+my flight got cancelled and nobody helped me,R2 TF-IDF,1,0.343,@USAirways Travelling from pwm to atl on Sunday That flight got cancelled and my new flight is cancelled and got disconnected when rebooking,negative,Cancelled Flight,"cancelled, flight, got"
+my flight got cancelled and nobody helped me,R2 TF-IDF,2,0.297,"@USAirways my flight got cancelled to Charlotte. Been on hold for an hour, pls pick up!",negative,Cancelled Flight,"cancelled, flight, got"
+my flight got cancelled and nobody helped me,R2 TF-IDF,3,0.289,"@AmericanAir my flight got cancelled from GRK to DFW, then to LEX for tomorrow and I need it rebooked.",neutral,,"cancelled, flight, got"
+my flight got cancelled and nobody helped me,R2 TF-IDF,4,0.253,@SouthwestAir Deborah helped me💁,positive,,helped
+my flight got cancelled and nobody helped me,R2 TF-IDF,5,0.244,@AmericanAir thanks for telling me my flight got cancelled when it wasn't. Now I have a missing luggage because of you. Thanks fam!,negative,Lost Luggage,"cancelled, flight, got"
+my flight got cancelled and nobody helped me,R4 MiniLM,1,0.775,@AmericanAir I need to know what to do? My flight has been cancelled and I can't speak to anyone. Help!,negative,Cancelled Flight,"cancelled, flight"
+my flight got cancelled and nobody helped me,R4 MiniLM,2,0.73,@AmericanAir flight was cancelled can you guys help?,negative,Cancelled Flight,"cancelled, flight"
+my flight got cancelled and nobody helped me,R4 MiniLM,3,0.727,@USAirways My last flight was cancelled and I'm very disappointed.,negative,Cancelled Flight,"cancelled, flight"
+my flight got cancelled and nobody helped me,R4 MiniLM,4,0.716,@SouthwestAir flight just canceled. Can you help me rebook?,negative,Cancelled Flight,flight
+my flight got cancelled and nobody helped me,R4 MiniLM,5,0.713,@AmericanAir no email no phone call no nothing. You've screwed with my flight and my family/Friends flights. You canceled reservations for,negative,Customer Service Issue,flight
+lost my bags again,R2 TF-IDF,1,0.37,@SouthwestAir can i have my bags back   ding!!,negative,Lost Luggage,bags
+lost my bags again,R2 TF-IDF,2,0.344,@USAirways you guys lost my luggage,negative,Lost Luggage,lost
+lost my bags again,R2 TF-IDF,3,0.311,@united i will never fly with you again. i went on vacation this week and you lost my bags both ways. now i have no clothes. thankyou,negative,Lost Luggage,"again, bags, lost"
+lost my bags again,R2 TF-IDF,4,0.311,@USAirways where are my bags?,negative,Lost Luggage,bags
+lost my bags again,R2 TF-IDF,5,0.306,@united now you've lost my bags too.  At least nobody has done anything to help out.  This is absurd.,negative,Lost Luggage,"bags, lost"
+lost my bags again,R4 MiniLM,1,0.756,@SouthwestAir u were bae until u lost both of my bags and had no clue where they were or what happened to them for 36 hours :/,negative,Lost Luggage,"bags, lost"
+lost my bags again,R4 MiniLM,2,0.731,@united now you've lost my bags too.  At least nobody has done anything to help out.  This is absurd.,negative,Lost Luggage,"bags, lost"
+lost my bags again,R4 MiniLM,3,0.707,@USAirways where are my bags?,negative,Lost Luggage,bags
+lost my bags again,R4 MiniLM,4,0.7,@united My bag is lost and I can't get ahold of anyone that can help,negative,Lost Luggage,lost
+lost my bags again,R4 MiniLM,5,0.694,@SouthwestAir can i have my bags back   ding!!,negative,Lost Luggage,bags
+"crew was amazing, thank you",R2 TF-IDF,1,0.319,@USAirways Thank you.,positive,,thank
+"crew was amazing, thank you",R2 TF-IDF,2,0.319,@SouthwestAir thank you kindly.,positive,,thank
+"crew was amazing, thank you",R2 TF-IDF,3,0.319,@JetBlue Thank you.,neutral,,thank
+"crew was amazing, thank you",R2 TF-IDF,4,0.319,@USAirways Thank you,positive,,thank
+"crew was amazing, thank you",R2 TF-IDF,5,0.319,@AmericanAir Thank you.,positive,,thank
+"crew was amazing, thank you",R4 MiniLM,1,0.671,@SouthwestAir Your crew on 4028 tonight was outstanding. God bless them and the medically trained passengers on board.,positive,,crew
+"crew was amazing, thank you",R4 MiniLM,2,0.66,"@JetBlue great trip today!  Thanks to the crew flying us home, they were fantastic! http://t.co/sk6W9XQaQB",positive,,crew
+"crew was amazing, thank you",R4 MiniLM,3,0.651,@united of course not. The inflight crew was great!,positive,,crew
+"crew was amazing, thank you",R4 MiniLM,4,0.627,@USAirways Thank you!!! This whole crew has rocked through bad weather and diversion. Pilot keeping us well informed. #customerservice,positive,,"crew, thank"
+"crew was amazing, thank you",R4 MiniLM,5,0.626,@AmericanAir thanks! Flight 2160 today. Great crew!,positive,,crew

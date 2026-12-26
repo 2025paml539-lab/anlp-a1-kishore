@@ -1,0 +1,10 @@
+,R2 TF-IDF,R4 MiniLM,test queries
+Bad Flight,0.091,0.214,127
+Cancelled Flight,0.179,0.483,162
+Customer Service Issue,0.387,0.515,550
+Damaged Luggage,0.021,0.116,19
+Flight Attendant Complaints,0.114,0.244,81
+Flight Booking Problems,0.106,0.181,117
+Late Flight,0.284,0.55,329
+Lost Luggage,0.242,0.61,139
+longlines,0.063,0.073,41

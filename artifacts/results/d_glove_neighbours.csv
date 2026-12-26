@@ -1,0 +1,6 @@
+,delay,luggage,cancelled
+1,delayed (0.78),suitcase (0.75),canceled (0.96)
+2,delays (0.76),carry-on (0.74),delayed (0.77)
+3,cancel (0.65),baggage (0.74),postponed (0.77)
+4,hour (0.64),bags (0.69),rescheduled (0.73)
+5,traffic (0.64),duffle (0.67),cancel (0.71)

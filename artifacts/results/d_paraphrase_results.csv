@@ -1,0 +1,13 @@
+query,representation,rank,cosine,text,airline_sentiment,negativereason,shared words
+my suitcase never showed up,R2 TF-IDF,1,0.374,@united  flight 441 on 2/4 was delayed over three hours because the pilot never showed up!,negative,Late Flight,"never, showed, up"
+my suitcase never showed up,R2 TF-IDF,2,0.305,@USAirways UR service is so shitty. Pilot never showed up so we waited hours because another pilot was supposed to come but didn't #canceled,negative,Cancelled Flight,"never, showed, up"
+my suitcase never showed up,R2 TF-IDF,3,0.283,"@USAirways Yes, ground crew finally showed up so plane could depart very late.",negative,Late Flight,"showed, up"
+my suitcase never showed up,R4 MiniLM,1,0.62,@united Could you update me on the suitcase please? The online and phone tracking told me nothing. I was told I'd have it back yesterday!,negative,Lost Luggage,suitcase
+my suitcase never showed up,R4 MiniLM,2,0.582,@SouthwestAir what to do when you show up to your destination with no clothes in your suitcase? #nakedmeetings #awkward,negative,Lost Luggage,"suitcase, up"
+my suitcase never showed up,R4 MiniLM,3,0.57,@united not my luggage,negative,Lost Luggage,–
+the attendants were so kind to my kids,R2 TF-IDF,1,0.2,"@united is really getting horrible. So much for tucking in my kids tonight. Delta transfers miles/status, right? http://t.co/H6HN33JJJE",negative,Late Flight,kids
+the attendants were so kind to my kids,R2 TF-IDF,2,0.187,"@AmericanAir LTALJX, from DCA to OMA this morning. All of the staff that helped me fix my problem were so helpful. #goodthingscome #thanks",positive,,–
+the attendants were so kind to my kids,R2 TF-IDF,3,0.178,@USAirways it's not often that an airline is so easy to work with. I needed to change my flight time and the attendants at MKE made my day!,positive,,attendants
+the attendants were so kind to my kids,R4 MiniLM,1,0.595,@USAirways attendants at the gate. Enjoyed watching the other flight to our destination take off before having a horrible attendant give us,negative,Flight Attendant Complaints,attendants
+the attendants were so kind to my kids,R4 MiniLM,2,0.532,@united it was such a lovely part of this long day - attendants on UA5168 (most) /UA795 were beyond exceptional today. #GiveThoseLadiesRaise,positive,,attendants
+the attendants were so kind to my kids,R4 MiniLM,3,0.523,@AmericanAir flight attendants on AA2402 were spectacular.Fed the ENTIRE cabin then food from coach. Why do you keep serving this vile food,negative,Bad Flight,attendants

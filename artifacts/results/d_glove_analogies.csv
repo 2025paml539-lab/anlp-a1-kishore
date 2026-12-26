@@ -1,0 +1,4 @@
+analogy,top-3 answers
+delay : delayed :: cancel : ?,"cancelled (0.77), canceled (0.76), scheduled (0.65)"
+good : better :: bad : ?,"either (0.83), worse (0.82), think (0.81)"
+flight : pilot :: ship : ?,"ships (0.62), fictional (0.59), titanic (0.52)"

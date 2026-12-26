@@ -258,3 +258,78 @@ counts_c6 = {
 }
 save_json(counts_c6, "c_disagreements")
 print(counts_c6)
+
+# %%
+# Three cases chosen from the candidates above (fixed by tweet_id so the notebook always shows the same ones).
+# Each illustrates a different reason; the "unseen by R1/R2" column lists words dropped because min_df=2 never kept them.
+CASES = {
+    568054330550587392: "unseen word",
+    568731988082999296: "meaning of the whole sentence",
+    568192942088843264: "contrast and context",
+}
+bow_vocab = set(bow.vocabulary_)
+case_rows = []
+for tid, why in CASES.items():
+    r = cand.loc[cand["tweet_id"] == tid].iloc[0]
+    case_rows.append({"reason": why, "tweet": r["text"], "true": r["airline_sentiment"],
+                      "R1": r["R1"], "R2": r["R2"], "R3": r["R3"], "R4": r["R4"],
+                      "unseen by R1/R2": ", ".join(w for w in r["clean"].split() if w not in bow_vocab) or "–"})
+cases = pd.DataFrame(case_rows)
+cases.to_csv(RESULTS / "c_three_cases.csv", index=False)
+cases.style.hide(axis="index")
+
+# %%
+# Evidence for case 1: what each sparse model "sees" of the tweet, and the word's GloVe neighbours
+case1_clean = cand.loc[cand["tweet_id"] == 568054330550587392, "clean"].iloc[0]
+print("cleaned      :", case1_clean)
+print("R1 keeps     :", " ".join(w for w in case1_clean.split() if w in bow_vocab))
+print("GloVe 'displeased' neighbours:", [w for w, _ in glove.most_similar("displeased", topn=6)])
+
+# %% [markdown]
+# **Why R4 gets these right.**
+#
+# 1. **Unseen word – sparse vs dense.** *"I am completely **displeased** with the service I received …"*. The only
+#    word that carries the sentiment, *displeased*, occurs at most once in training (below `min_df=2`), so it is not a column of R1 or R2.
+#    What remains (*completely, with the service, received, yesterday flying*) reads like a neutral report, and both
+#    sparse models say *neutral*. A sparse vector only knows the words it was fitted on; each word is an independent
+#    dimension, so *displeased* cannot borrow anything from *unhappy* or *disappointed*. Dense representations place
+#    words in a shared space learnt from far more text: GloVe's neighbours of *displeased* are other negative words, so
+#    R3 also gets this tweet right, and R4 (WordPiece + a pre-trained encoder) reads it as negative.
+# 2. **Whole-sentence meaning – static vs contextual.** *"oh united, how much I **despise thee**!"*. R1, R2 *and* R3 say
+#    *positive*. *despise* and *thee* are unseen by the sparse models, and the remaining pattern *how much i … !* is
+#    typical of positive tweets ("how much I love …"). R3 knows *despise*, but averaging 9 word vectors dilutes one
+#    negative word among neutral ones (*oh, united, how, much, i, !*). R4 builds the vector of every token from the
+#    whole sentence through self-attention and was trained to embed *meanings*, so *despise* dominates the sentence
+#    vector. This is the static vs contextual difference: a static average treats the tweet as a bag of fixed vectors.
+# 3. **Contrast and context.** *"I **can't** say what airline I am on right now, **but** I sincerely **miss you**.
+#    #bestairline"*. True label positive; R1, R2 and R3 say *negative*. In this data *not*, *can not* and *miss*
+#    (missed flights, missed connections) are strong negative features, and bag-of-words models simply add them up.
+#    The positive meaning comes from structure: *but* overrides the first clause, and *miss you* addressed to an airline
+#    is affection, not a missed flight. Only a contextual model that reads the words in order and in relation to each
+#    other can resolve that the same word *miss* means something different here.
+#
+# The reverse also happens: R4 is wrong where R1 and R2 are both right on 232 test tweets (against 349 the other way),
+# so neither family dominates. Where a single domain keyword decides the label, a sparse model weights that keyword
+# directly, while MiniLM, which was never trained on airline sentiment, can blur it with the rest of the sentence.
+
+# %% [markdown]
+# ## C.7 Summary of Part C
+#
+# * **R2 TF-IDF is the strongest single model here** (accuracy 0.801, macro-F1 0.762), slightly ahead of
+#   **R4 MiniLM** (0.784 / 0.752); R1 BoW (0.779 / 0.743) and R3 GloVe (0.750 / 0.715) follow. All are far above the
+#   always-negative baseline (macro-F1 0.258). The brief expected contextual embeddings to be best; on this data they
+#   are not, by one macro-F1 point.
+# * **Why TF-IDF holds up:** the task is dominated by a few hundred strong, domain-specific cues (*thank you*,
+#   *the worst*, *on hold*, *<number> hours*, *my bag*) that bigram TF-IDF captures directly, and with 11,521 training
+#   tweets a linear model can weight 25,252 such features well. MiniLM is a *general* sentence encoder, frozen and not
+#   fine-tuned on sentiment, so a linear layer on top can only use what its 384 dimensions happen to encode.
+# * **Where R4 is better:** it has the best **neutral F1 (0.651)** and the least neutral→negative confusion
+#   (14.9 % of neutral tweets against 22.2 % for R2), and it is the only representation that is robust to unseen
+#   words, negation patterns and sentence structure (C.6). These are exactly the tweets the sparse models get wrong.
+# * **R3 GloVe is weakest:** averaging static vectors throws away word order and lets frequent neutral words drown out
+#   the few sentiment words, even though 99.3 % of test tokens have a GloVe vector.
+# * **Stop-word ablation (C.5):** removing stop words *hurts* TF-IDF (macro-F1 0.762 → 0.755 when negations are kept,
+#   → 0.748 with the full NLTK list). On the 986 test tweets containing a negation, the full NLTK list drops macro-F1
+#   from 0.654 to 0.611, because *not*, *no* and *but* are removed and bigrams such as *is not*, *thank you* and
+#   *the worst* can no longer be formed (8 of the 12 strongest negative bigrams contain a stop word). This is why
+#   stop-word removal is off by default.

@@ -1,0 +1,4 @@
+sentence pair,R3 GloVe average,R4 MiniLM
+“the flight was good” / “the flight was not good”,0.992,0.853
+“the crew was great” / “the crew was terrible”,0.97,0.789
+“my bag arrived” / “my bag never arrived”,0.973,0.855

@@ -1,0 +1,30 @@
+{
+  "rows_after_dedup": 14402,
+  "train": 11521,
+  "test": 2881,
+  "classification": {
+    "R1 BoW": {
+      "accuracy": 0.7792,
+      "macro-F1": 0.7434
+    },
+    "R2 TF-IDF": {
+      "accuracy": 0.8008,
+      "macro-F1": 0.7622
+    },
+    "R3 GloVe avg": {
+      "accuracy": 0.7497,
+      "macro-F1": 0.7152
+    },
+    "R4 MiniLM": {
+      "accuracy": 0.7838,
+      "macro-F1": 0.7521
+    }
+  },
+  "label_agreement_at_5": {
+    "R2 TF-IDF": 0.259,
+    "R3 GloVe avg": 0.323,
+    "R4 MiniLM": 0.448,
+    "random baseline": 0.18
+  },
+  "minilm_encode_seconds_all_tweets": 6.3
+}
