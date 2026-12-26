@@ -1,0 +1,46 @@
+{
+  "test_tokens_in_glove_%": 99.33,
+  "test_tweets_with_zero_vector": 0,
+  "most_common_missing": [
+    [
+      "fleek",
+      22
+    ],
+    [
+      "usair",
+      7
+    ],
+    [
+      "usairwaysfail",
+      6
+    ],
+    [
+      "jblu",
+      4
+    ],
+    [
+      "aadvantage",
+      4
+    ],
+    [
+      "flts",
+      3
+    ],
+    [
+      "badcustomerservice",
+      3
+    ],
+    [
+      "iflyswa",
+      2
+    ],
+    [
+      "carsl",
+      2
+    ],
+    [
+      "carryons",
+      2
+    ]
+  ]
+}

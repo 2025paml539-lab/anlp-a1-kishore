@@ -1,0 +1,6 @@
+word,preprocess() output,word-level tokens,seen in train (raw form)?,seen in train (cleaned form)?,WordPiece,Byte-level BPE
+delayyyyed,delayyed,delayyyyed,delayyyyed: 0,delayyed: 0,delay ##y ##y ##yed,delay yy y ed
+#UnitedFail,united fail,#unitedfail,#unitedfail: 0,"united: 257, fail: 91",# united ##fa ##il,# united fail
+rebooked,rebooked,rebooked,rebooked: 104,rebooked: 104,re ##book ##ed,re book ed
+recieve,receive,recieve,recieve: 0,receive: 18,rec ##ie ##ve,rec ieve
+#neverflyvirginforbusiness,neverflyvirginforbusiness,#neverflyvirginforbusiness,#neverflyvirginforbusiness: 0,neverflyvirginforbusiness: 3,# never ##fly ##vir ##gin ##for ##bus ##iness,# never fly v irgin for business

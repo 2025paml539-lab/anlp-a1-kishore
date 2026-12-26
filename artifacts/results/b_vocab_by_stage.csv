@@ -1,0 +1,5 @@
+variant,vocabulary size,tokens per tweet,words seen once
+raw (lower-cased),14766,20.2,8801
+preprocess() default,9802,18.9,4774
++ stop words removed,9685,11.7,4770
++ lemmatized,8101,18.9,4001

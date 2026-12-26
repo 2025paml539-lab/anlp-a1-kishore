@@ -1,0 +1,67 @@
+{
+  "tweets_affected": 1522,
+  "tweets_with_cancel_late_booking_outside_the_artifact": 0,
+  "distinct_forms": 46,
+  "top_forms": [
+    [
+      "cancelled flightled",
+      497
+    ],
+    [
+      "late flight",
+      246
+    ],
+    [
+      "cancelled flighted",
+      218
+    ],
+    [
+      "late flightr",
+      157
+    ],
+    [
+      "cancelled flight",
+      142
+    ],
+    [
+      "flight booking problems",
+      89
+    ],
+    [
+      "reflight booking problems",
+      51
+    ],
+    [
+      "cancelled flighting",
+      43
+    ],
+    [
+      "cancelled flightlations",
+      40
+    ],
+    [
+      "cancelled flightlation",
+      34
+    ],
+    [
+      "cancelled flights",
+      19
+    ],
+    [
+      "cancelled flightling",
+      18
+    ],
+    [
+      "relate flightd",
+      18
+    ],
+    [
+      "cancelled flightations",
+      12
+    ],
+    [
+      "cancelled flightation",
+      12
+    ]
+  ]
+}

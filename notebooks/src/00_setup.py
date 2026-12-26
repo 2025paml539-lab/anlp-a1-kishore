@@ -41,6 +41,14 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+
+# Quiet Hugging Face download messages so the stored outputs show results, not progress bars
+import os
+os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
+from huggingface_hub.utils import logging as hf_logging
+hf_logging.set_verbosity_error()
 pd.set_option("display.max_colwidth", 160)
 sns.set_theme(style="whitegrid")
 

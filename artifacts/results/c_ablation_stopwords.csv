@@ -1,0 +1,4 @@
+variant,features,tokens / tweet,accuracy,macro-F1,"macro-F1, tweets with a negation (n=986)",F1 neutral
+1 no stop-word removal,25252,18.9,0.8008,0.7622,0.6538,0.649
+"2 remove stop words, keep negations",17223,11.7,0.7907,0.7545,0.6509,0.629
+"3 remove full NLTK list (incl. not, no)",16104,11.0,0.7827,0.748,0.6109,0.622
