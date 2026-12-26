@@ -1,0 +1,4 @@
+airline_sentiment,raw_count,clean_count,clean_share_%
+negative,9178,9079,63.0
+neutral,3099,3046,21.1
+positive,2363,2277,15.8

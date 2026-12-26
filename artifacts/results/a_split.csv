@@ -1,0 +1,5 @@
+airline_sentiment,train,test
+negative,7263,1816
+neutral,2437,609
+positive,1821,456
+total,11521,2881

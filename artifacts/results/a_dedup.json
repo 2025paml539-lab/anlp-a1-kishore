@@ -1,0 +1,8 @@
+{
+  "raw_rows": 14640,
+  "duplicate_tweet_id_rows": 155,
+  "duplicate_text_rows": 213,
+  "duplicate_text_groups": 187,
+  "groups_with_conflicting_labels": 25,
+  "rows_after_dedup": 14402
+}

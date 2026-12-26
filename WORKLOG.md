@@ -7,7 +7,7 @@ Single source of truth for status. If this file and `PROJECT_PLAN.md` disagree, 
 | # | Item | Status |
 |---|---|---|
 | 0 | Environment, models, dataset check, repository | ✅ 26 Dec |
-| 1 | Part A: formulation and EDA | ⏳ |
+| 1 | Part A: formulation and EDA | ✅ 26 Dec |
 | 2 | Part B: pre-processing and tokenizers | ⏳ |
 | 3 | Part C: representations and classification | ⏳ |
 | 4 | Part D: semantic search and embedding analysis | ⏳ |
@@ -30,3 +30,16 @@ Single source of truth for status. If this file and `PROJECT_PLAN.md` disagree, 
 - Dataset check: 14,640 rows x 15 columns; negative 9,178, neutral 3,099, positive 2,363 (matches the brief);
   155 duplicate `tweet_id`, 213 duplicate `text`.
 - Created the repository structure, `PROJECT_PLAN.md`, this log.
+
+### Part A done (26 Dec)
+
+- Notebook is assembled from `notebooks/src/*.py` by `notebooks/build_notebook.py` (`--execute` runs it top to bottom
+  with nbconvert). The submitted file is `notebooks/2025paml539_ANLP_A1.ipynb`; it has no local imports.
+- De-duplication: 187 repeated texts, 25 of them with conflicting labels. Conflicting texts dropped, one copy of the
+  rest kept: **14,640 → 14,402 rows** (negative 9,079 / neutral 3,046 / positive 2,277 = 63.0 / 21.1 / 15.8 %).
+- Always-negative baseline: accuracy 0.630, macro-F1 0.258. This is why macro-F1 is the primary metric.
+- Length: median 21 words for negative, 14 for neutral and positive; max 36 words, 186 characters.
+- Noise profile: @mention 100 %, #hashtag 16.3 %, URL 8.1 %, slang 7.9 %, ALL-CAPS 5.6 %, HTML entity 5.0 %,
+  emoji 3.3 %, emoticon 2.6 %, elongated 1.5 %.
+- Split: stratified 80/20, seed 42 → train 11,521 / test 2,881. No text in both.
+- Outputs: `artifacts/results/a_*.csv|json`, `artifacts/figures/a_*.png`, `versions.json`.

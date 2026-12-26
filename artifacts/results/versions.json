@@ -1,0 +1,14 @@
+{
+  "python": "3.12.16",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "pandas": "3.1.2",
+  "numpy": "2.5.5",
+  "scikit-learn": "1.10.0",
+  "nltk": "3.10.4",
+  "spacy": "3.8.21",
+  "emoji": "2.16.0",
+  "transformers": "5.27.1",
+  "sentence-transformers": "6.3.0",
+  "torch": "2.16.0",
+  "gensim": "4.4.0"
+}
