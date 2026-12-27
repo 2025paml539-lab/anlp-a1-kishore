@@ -14,6 +14,7 @@
 # only. I used `min_df=2` for R1 and R2 to drop words that appear only once (mostly typos and IDs).
 
 # %%
+# Common settings: same classifier and same tokenization for every representation
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay
@@ -38,6 +39,7 @@ VEC_ARGS = dict(tokenizer=whitespace_tokens, token_pattern=None, lowercase=False
 # ## C.1 R1 BoW and R2 TF-IDF
 
 # %%
+# R1 Bag of Words and R2 TF-IDF (fit on train only, applied to test)
 features, build_time = {}, {}
 
 t0 = time.time()
@@ -95,6 +97,7 @@ glove_cov
 # vectors so dot product = cosine similarity, which I need in Part D.
 
 # %%
+# R4: encode all tweets with MiniLM (uses GPU if available, otherwise CPU)
 import torch
 from sentence_transformers import SentenceTransformer
 
@@ -118,6 +121,7 @@ print(f"device {DEVICE}; encoded {len(train_df) + len(test_df):,} tweets in {bui
 # ## C.4 Same classifier on each representation
 
 # %%
+# Train the same logistic regression on each representation and collect the metrics
 models, preds, rows = {}, {}, []
 for name, (Xtr, Xte) in features.items():
     clf = make_classifier()
@@ -184,6 +188,7 @@ err.unstack(0).loc[:, (slice(None), slice(None))].round(1)
 # I also check the score only on test tweets that contain a negation word.
 
 # %%
+# Ablation: TF-IDF with no stop-word removal, my stop-word list, and the full NLTK list
 FULL_NLTK = set(stopwords.words("english"))
 NEGATIONS = {"not", "no", "nor", "never", "nothing", "nobody", "none", "cannot"}
 
@@ -239,6 +244,7 @@ top_bigrams_df
 # ## C.6 Tweets that R1/R2 get wrong but R4 gets right
 
 # %%
+# Find test tweets where R1 or R2 is wrong but R4 is right
 r4_right = preds["R4 MiniLM"] == y_test
 sparse_wrong = (preds["R1 BoW"] != y_test) | (preds["R2 TF-IDF"] != y_test)
 cand = test_df.loc[r4_right & sparse_wrong, ["tweet_id", "text", "clean", "airline_sentiment"]].copy()

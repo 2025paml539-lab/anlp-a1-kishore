@@ -50,6 +50,7 @@ QUERIES = ["my flight got cancelled and nobody helped me", "lost my bags again",
 # was found only by meaning.
 
 # %%
+# Run the three queries from the brief with R2 and R4
 search_rows = []
 for q in QUERIES:
     for rep in ["R2 TF-IDF", "R4 MiniLM"]:
@@ -84,6 +85,7 @@ summary_d
 # The brief's queries have obvious keywords. I wanted to test queries that use different words than usual.
 
 # %%
+# Two extra queries that avoid the usual keywords
 PARAPHRASES = ["my suitcase never showed up", "the attendants were so kind to my kids"]
 para_rows = []
 for q in PARAPHRASES:
@@ -151,6 +153,7 @@ per_reason.sort_values("test queries", ascending=False)
 # ## D.4 GloVe nearest neighbours and analogies
 
 # %%
+# Five nearest GloVe neighbours of delay, luggage and cancelled
 neighbours = pd.DataFrame({w: [f"{n} ({s:.2f})" for n, s in glove.most_similar(w, topn=5)]
                            for w in ["delay", "luggage", "cancelled"]}, index=range(1, 6))
 neighbours.to_csv(RESULTS / "d_glove_neighbours.csv")
@@ -178,6 +181,7 @@ analogies.style.hide(axis="index")
 # vector for each and it mostly comes from the non-airline meaning.
 
 # %%
+# Neighbours of airline names to show the one-vector-per-word problem
 polysemy = pd.DataFrame({w: [n for n, _ in glove.most_similar(w, topn=8)] for w in ["united", "delta", "virgin", "spirit"]},
                         index=range(1, 9))
 polysemy.to_csv(RESULTS / "d_glove_polysemy.csv")
@@ -188,6 +192,7 @@ polysemy
 # And averaging can't handle "not". MiniLM separates them better.
 
 # %%
+# Cosine similarity of opposite words and opposite sentences, GloVe vs MiniLM
 PAIRS = [("good", "bad"), ("best", "worst"), ("love", "hate")]
 SENT_PAIRS = [("the flight was good", "the flight was not good"),
               ("the crew was great", "the crew was terrible"),

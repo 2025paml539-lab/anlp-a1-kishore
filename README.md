@@ -1,105 +1,81 @@
-# Noisy airline tweets: pre-processing, representations, sentiment classification and semantic search
+# Applied NLP (PCAM* ZG514) - Assignment 1
 
-**Applied NLP (PCAM\* ZG514), EC-2, Assignment 1 (individual). Nandhaluru Kishore, 2025paml539.**
+**Name:** Nandhaluru Kishore  
+**BITS ID:** 2025paml539  
+**GitHub repository:** https://github.com/2025paml539-lab/anlp-a1-kishore  
+**Topic:** Pre-processing, representations, sentiment classification and semantic search on airline tweets
 
-A pre-processing and representation pipeline for noisy customer tweets (Twitter US Airline Sentiment), used for
-3-class sentiment classification and for retrieving similar past complaints. Four representations are compared with
-the same classifier: Bag of Words, TF-IDF, averaged GloVe Twitter vectors and MiniLM sentence embeddings.
+## Files in the ZIP
 
-Repository: https://github.com/2025paml539-lab/anlp-a1-kishore
-
-## Submission contents (`2025paml539_ANLP_A1.zip`)
-
-| File | What it is |
+| File | Description |
 |---|---|
-| `2025paml539_ANLP_A1.ipynb` | The notebook, Parts A–D, executed top to bottom with all outputs stored |
-| `2025paml539_ANLP_A1_Report.pdf` | Report, 4 pages |
-| `README.md` | This file |
+| 2025paml539_ANLP_A1.ipynb | Jupyter notebook with Part A to D, already run with all outputs |
+| 2025paml539_ANLP_A1_Report.pdf | Report (5 pages) |
+| README.md | This file |
+| README.html | The same README as a web page |
 
-## Headline results (test set, 2,881 tweets)
+## Python version
 
-| Representation (same balanced logistic regression) | Accuracy | Macro-F1 | Search: same-cause share in top 5 |
-|---|---|---|---|
-| R1 Bag of Words | 0.779 | 0.743 | – |
-| R2 TF-IDF (1–2 grams) | **0.801** | **0.762** | 0.259 |
-| R3 GloVe Twitter average | 0.750 | 0.715 | 0.323 |
-| R4 MiniLM sentence embeddings | 0.784 | 0.752 | **0.448** |
-| Always "negative" | 0.630 | 0.258 | random: 0.180 |
+Python 3.12.16, on macOS (Apple M-series laptop, 16 GB RAM). No GPU is needed. The full notebook runs in about
+1.5 minutes on my laptop.
 
-Recommendation: TF-IDF for sentiment routing, MiniLM for similar-complaint search (report §6).
-
-## Environment
-
-Tested on macOS 27.3 (Apple Silicon, 16 GB RAM), **Python 3.12.16**. No GPU is needed; on a CPU the whole notebook
-takes a few minutes (MiniLM encodes all 14,402 tweets in 6.3 s on the Apple GPU, and in under a minute on a CPU).
+## Libraries and versions
 
 | Library | Version | Used for |
 |---|---|---|
-| pandas | 3.1.2 | data handling |
+| pandas | 3.1.2 | loading and handling the data |
 | numpy | 2.5.5 | arrays |
-| matplotlib / seaborn | 3.11.2 / 0.13.2 | figures |
-| scikit-learn | 1.10.0 | CountVectorizer, TfidfVectorizer, LogisticRegression, metrics, split |
+| matplotlib | 3.11.2 | plots |
+| seaborn | 0.13.2 | plots |
+| scikit-learn | 1.10.0 | CountVectorizer, TfidfVectorizer, LogisticRegression, metrics, train/test split |
 | nltk | 3.10.4 | TweetTokenizer, stop words |
-| spacy + en_core_web_sm | 3.8.21 + 3.8.0 | lemmatization |
-| emoji | 2.16.0 | emoji to words |
-| transformers | 5.27.1 | WordPiece (`bert-base-uncased`) and byte-level BPE (`gpt2`) tokenizers |
-| sentence-transformers | 6.3.0 | `all-MiniLM-L6-v2` |
-| torch | 2.16.0 | backend for sentence-transformers |
-| gensim | 4.4.0 | `glove-twitter-100` |
-| jupyter / notebook / nbconvert | 1.1.1 / 7.7.0 | running the notebook |
+| spacy (+ en_core_web_sm 3.8.0) | 3.8.21 | lemmatization |
+| emoji | 2.16.0 | converting emojis to words |
+| transformers | 5.27.1 | BERT WordPiece and GPT-2 BPE tokenizers |
+| sentence-transformers | 6.3.0 | all-MiniLM-L6-v2 sentence embeddings |
+| torch | 2.16.0 | needed by sentence-transformers |
+| gensim | 4.4.0 | GloVe Twitter vectors (glove-twitter-100) |
+| jupyter / notebook | 1.1.1 / 7.7.0 | running the notebook |
 
-The full pinned list is `requirements.txt` in the repository.
+## Steps to run
 
-## Steps to run the notebook
-
-1. Install Python 3.12, then create an environment and install the libraries:
-   ```bash
+1. Install Python 3.12 and the libraries:
+   ```
    python3.12 -m venv .venv
-   source .venv/bin/activate          # Windows: .venv\Scripts\activate
+   source .venv/bin/activate        (on Windows: .venv\Scripts\activate)
    pip install pandas numpy matplotlib seaborn scikit-learn nltk spacy emoji transformers sentence-transformers torch gensim jupyter
    python -m spacy download en_core_web_sm
    ```
-   (or, from the repository: `pip install -r requirements.txt`)
-2. Download `Tweets.csv` from https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment and put it **in the
-   same folder as the notebook** (the notebook also finds it in `data/raw/`).
-3. Open the notebook and choose **Kernel → Restart & Run All**:
-   ```bash
+2. Download `Tweets.csv` from Kaggle (https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment) and put
+   it in the **same folder** as the notebook.
+3. Open the notebook and run all cells (Kernel -> Restart & Run All):
+   ```
    jupyter notebook 2025paml539_ANLP_A1.ipynb
    ```
-   Or run it without opening it:
-   ```bash
-   jupyter nbconvert --to notebook --execute --inplace 2025paml539_ANLP_A1.ipynb
-   ```
-4. An internet connection is needed on the first run. The notebook downloads the NLTK stop words, the two Hugging Face
-   tokenizers, `all-MiniLM-L6-v2` (about 90 MB) and `glove-twitter-100` (387 MB, saved to `~/gensim-data`).
-   Results and figures are written to `artifacts/results/` and `artifacts/figures/` next to the notebook.
+4. Internet is needed the first time, because the notebook downloads the NLTK stop words, the BERT and GPT-2
+   tokenizers, MiniLM (about 90 MB) and GloVe Twitter (about 387 MB).
+5. The notebook saves its tables and plots in an `artifacts/` folder next to it.
 
-## Repository layout
+## Main results (test set, 2,881 tweets)
 
-```
-notebooks/src/*.py            notebook source, one file per part (percent cell format)
-notebooks/build_notebook.py   assembles the notebook; --execute runs it top to bottom
-notebooks/2025paml539_ANLP_A1.ipynb   the submitted notebook
-artifacts/results/            every number in the report (CSV/JSON written by the notebook)
-artifacts/figures/            figures written by the notebook
-report/report.md, build_report.py     report source; tables are generated from artifacts/results
-data/README.md                dataset source and licence (Tweets.csv is not in Git)
-PROJECT_PLAN.md, WORKLOG.md   plan and dated work log
-```
+| Representation | Accuracy | Macro-F1 |
+|---|---|---|
+| R1 Bag of Words | 0.779 | 0.743 |
+| R2 TF-IDF (1-2 grams) | 0.801 | 0.762 |
+| R3 GloVe average | 0.750 | 0.715 |
+| R4 MiniLM | 0.784 | 0.752 |
 
-## Declaration of AI-assistant use
+For search, MiniLM was clearly better (45% of the top 5 had the same complaint reason vs 26% for TF-IDF).
 
-An AI coding assistant (Kiro) helped me write the code, the notebook explanations and the report text. I set the
-approach, checked the pre-processing outputs, ran every experiment, verified each number in the report against the
-result files, and can explain every part of the submission.
+## Use of AI assistant
 
-## Citations
+I used an AI coding assistant (Kiro) for help with code syntax and for wording parts of the explanations. I decided
+the approach, ran all the experiments, checked the outputs and numbers, and I can explain every part of the work.
 
-* Dataset: CrowdFlower, *Twitter US Airline Sentiment*, Kaggle, CC BY-NC-SA 4.0.
-* J. Pennington, R. Socher, C. Manning, *GloVe: Global Vectors for Word Representation*, EMNLP 2014 (Twitter vectors via
-  gensim `glove-twitter-100`).
-* N. Reimers, I. Gurevych, *Sentence-BERT*, EMNLP 2019; W. Wang et al., *MiniLM*, NeurIPS 2020
-  (`sentence-transformers/all-MiniLM-L6-v2`).
-* J. Devlin et al., *BERT*, NAACL 2019 (`bert-base-uncased` WordPiece tokenizer); A. Radford et al., *Language Models
-  are Unsupervised Multitask Learners*, 2019 (`gpt2` byte-level BPE tokenizer).
-* Libraries: scikit-learn, NLTK, spaCy, emoji, Hugging Face transformers, sentence-transformers, gensim, PyTorch.
+## References
+
+- Dataset: CrowdFlower, Twitter US Airline Sentiment, Kaggle (CC BY-NC-SA 4.0)
+- GloVe: Pennington, Socher and Manning (2014), glove-twitter-100 via gensim
+- MiniLM: sentence-transformers/all-MiniLM-L6-v2 (Reimers and Gurevych 2019; Wang et al. 2020)
+- Tokenizers: bert-base-uncased (Devlin et al. 2019) and gpt2 (Radford et al. 2019) from Hugging Face
+- Libraries: scikit-learn, NLTK, spaCy, emoji, transformers, sentence-transformers, gensim

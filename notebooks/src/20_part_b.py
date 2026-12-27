@@ -13,6 +13,7 @@
 # would not match properly. Since the replacement can be reversed exactly, I fix it as the first cleaning step.
 
 # %%
+# Regex to find the replaced reason names and map them back to the original word
 ARTIFACT_RX = re.compile(r"(cancelled flight|late flight|flight booking problems)", flags=re.IGNORECASE)
 ORIGINAL = {"cancelled flight": "cancel", "late flight": "late", "flight booking problems": "booking"}
 
@@ -253,6 +254,7 @@ trace(trace_example)
 # vocabulary size).
 
 # %%
+# Clean train and test tweets: default, without stop words, and lemmatized
 t0 = time.time()
 for frame in (train_df, test_df):
     frame["clean"] = frame["text"].map(preprocess)
@@ -301,6 +303,7 @@ with pd.option_context("display.max_colwidth", 140):
 # Number of distinct words in the training set.
 
 # %%
+# Count distinct words after each cleaning stage (training set only)
 def vocab(texts, tok=str.split):
     c = Counter(t for s in texts for t in tok(s))
     return c
@@ -334,6 +337,7 @@ stage_vocab
 # are counted on the test set.
 
 # %%
+# Load the three tokenizers and compute vocab size, tokens per tweet and unknown tokens
 from transformers import AutoTokenizer
 
 TOKENIZERS = {
@@ -416,6 +420,7 @@ rare_words.style.hide(axis="index")
 # tokens per tweet.
 
 # %%
+# How BERT and GPT-2 split my placeholders and an emoji word
 pd.DataFrame({name: [" ".join(t.tokenize(x)) for x in ["<user>", "<url>", "<number>", "enraged face"]]
               for name, t in TOKENIZERS.items() if t is not None},
              index=["<user>", "<url>", "<number>", "enraged face"])

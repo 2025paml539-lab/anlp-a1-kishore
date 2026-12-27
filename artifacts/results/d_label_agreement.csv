@@ -1,6 +1,6 @@
 representation,label agreement@5,ms per query (ranking only)
 R2 TF-IDF,0.259,0.59
 R3 GloVe avg,0.323,0.51
-R4 MiniLM,0.448,0.5
+R4 MiniLM,0.448,0.51
 random baseline,0.18,
 queries,1565.0,

@@ -26,5 +26,5 @@
     "R4 MiniLM": 0.448,
     "random baseline": 0.18
   },
-  "minilm_encode_seconds_all_tweets": 6.1
+  "minilm_encode_seconds_all_tweets": 6.3
 }

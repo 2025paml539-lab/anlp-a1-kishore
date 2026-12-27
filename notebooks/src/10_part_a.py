@@ -187,6 +187,7 @@ noisy_examples
 # search in Part D the training tweets are the "old tweets" and test tweets are used as queries.
 
 # %%
+# Stratified 80/20 split, same split used for all experiments
 from sklearn.model_selection import train_test_split
 
 train_df, test_df = train_test_split(df, test_size=0.20, stratify=df["airline_sentiment"], random_state=SEED)

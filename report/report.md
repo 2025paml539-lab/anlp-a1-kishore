@@ -2,6 +2,7 @@
 <h1>Applied NLP (PCAM* ZG514) – Assignment 1</h1>
 <p>Pre-processing, representations, sentiment classification and semantic search on airline tweets</p>
 <p>Nandhaluru Kishore &nbsp;|&nbsp; BITS ID: 2025paml539</p>
+<p>GitHub: https://github.com/2025paml539-lab/anlp-a1-kishore</p>
 </div>
 
 ## 1. Problem formulation and EDA (Part A)

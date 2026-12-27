@@ -3,7 +3,8 @@
 #
 # **Name:** Nandhaluru Kishore  
 # **BITS ID:** 2025paml539  
-# **Dataset:** Twitter US Airline Sentiment (Tweets.csv from Kaggle)
+# **Dataset:** Twitter US Airline Sentiment (Tweets.csv from Kaggle)  
+# **GitHub:** https://github.com/2025paml539-lab/anlp-a1-kishore
 #
 # In this notebook I clean noisy airline tweets, compare three tokenizers, build four text representations
 # (BoW, TF-IDF, GloVe, MiniLM), use them for sentiment classification and finally build a small search for similar
