@@ -14,7 +14,7 @@ Single source of truth for status. If this file and `PROJECT_PLAN.md` disagree, 
 | 5 | Restart-and-run check | ✅ 26 Dec |
 | 6 | Report PDF | ✅ 26 Dec |
 | 7 | Submission README and ZIP | ✅ 26 Dec |
-| 8 | Student review and Taxila upload | ⏳ (Kishore) |
+| 8 | Student review and Taxila upload | ✅ 27 Dec |
 
 ## 26 Dec 2026
 
@@ -59,3 +59,10 @@ Single source of truth for status. If this file and `PROJECT_PLAN.md` disagree, 
   (tables generated from `artifacts/results`). Recommendation 182 words.
 - Clean-folder test: notebook + Tweets.csv only, nbconvert execute, 85 s, identical headline numbers.
 - `submission/2025paml539_ANLP_A1.zip` = notebook + report PDF + README.md.
+
+### 27 Dec - submitted
+
+- Notebook and report text rewritten in plainer first-person wording; README provided as README.md (required .md)
+  and README.html; a comment in every code cell; repository link added; notebook prints relative paths only.
+- Submitted on Taxila: `submission/2025paml539_ANLP_A1.zip` (notebook, 5-page report PDF, README.md, README.html).
+  The exact submitted ZIP is committed in `submission/` as a backup.
