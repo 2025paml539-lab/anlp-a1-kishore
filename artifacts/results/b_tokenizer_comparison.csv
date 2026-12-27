@@ -1,4 +1,4 @@
 tokenizer,full vocabulary,distinct tokens used on train,avg tokens / tweet,median,max,test tokens unknown (%),test tweets with an unknown (%),"ms per 1,000 tweets"
-Word-level (NLTK TweetTokenizer),9802,9802,18.91,20,42,2.27,30.1,57.1
-WordPiece (bert-base-uncased),30522,8266,23.73,25,58,0.0,0.0,23.7
-Byte-level BPE (gpt2),50257,8623,23.66,25,58,0.0,0.0,20.7
+Word-level (NLTK TweetTokenizer),9802,9802,18.91,20,42,2.27,30.1,57.5
+WordPiece (bert-base-uncased),30522,8266,23.73,25,58,0.0,0.0,24.0
+Byte-level BPE (gpt2),50257,8623,23.66,25,58,0.0,0.0,21.0

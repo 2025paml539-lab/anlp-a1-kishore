@@ -82,8 +82,10 @@ def save_fig(fig, name):
     fig.savefig(FIGURES / f"{name}.png", dpi=150, bbox_inches="tight")
 
 
-print("data:", DATA_PATH)
-print("results ->", RESULTS)
+# Print paths relative to the project folder (not the full path on my computer)
+print("data file   :", DATA_PATH.relative_to(ROOT) if DATA_PATH.is_relative_to(ROOT) else DATA_PATH.name)
+print("results in  :", RESULTS.relative_to(ROOT))
+print("figures in  :", FIGURES.relative_to(ROOT))
 
 # %%
 # Library versions, recorded for the README and for reproducibility
