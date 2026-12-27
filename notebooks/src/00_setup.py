@@ -1,26 +1,25 @@
 # %% [markdown]
-# # Applied NLP (PCAM\* ZG514) – Assignment 1
-# ## Noisy airline tweets: pre-processing, representations, sentiment classification and semantic search
+# # Applied NLP (PCAM* ZG514) - Assignment 1
 #
-# | | |
-# |---|---|
-# | **Student** | Nandhaluru Kishore, 2025paml539 |
-# | **Course** | Applied NLP (PCAM\* ZG514), EC-2, Assignment 1 |
-# | **Dataset** | Twitter US Airline Sentiment, `Tweets.csv` (CrowdFlower via Kaggle, CC BY-NC-SA 4.0) |
+# **Name:** Nandhaluru Kishore  
+# **BITS ID:** 2025paml539  
+# **Dataset:** Twitter US Airline Sentiment (Tweets.csv from Kaggle)
 #
-# **Sections**
+# In this notebook I clean noisy airline tweets, compare three tokenizers, build four text representations
+# (BoW, TF-IDF, GloVe, MiniLM), use them for sentiment classification and finally build a small search for similar
+# complaints.
 #
-# 0. Setup: imports, seeds, paths, data loading
-# 1. **Part A** – Problem formulation and exploratory data analysis (M1)
-# 2. **Part B** – Pre-processing and tokenization (M2)
-# 3. **Part C** – Text representations and classification (M3)
-# 4. **Part D** – Semantic similarity and search (M3)
+# Sections:
+# - Setup
+# - Part A - Problem formulation and EDA
+# - Part B - Pre-processing and tokenization
+# - Part C - Representations and classification
+# - Part D - Semantic search
 #
-# Every table and figure used in the report is also written to `artifacts/results/` and `artifacts/figures/`, so each
-# number in the report can be traced to a file.
+# I also save the tables and plots into `artifacts/` so I could use the same numbers in the report.
 
 # %% [markdown]
-# ## 0. Setup
+# ## Setup
 
 # %%
 # Standard library

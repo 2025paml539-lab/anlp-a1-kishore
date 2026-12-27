@@ -1,13 +1,11 @@
 # %% [markdown]
 # ---
-# # Part D – Semantic similarity and search (M3)
+# # Part D - Semantic search
 #
-# ## D.1 A search function over the training tweets
+# ## D.1 Search function
 #
-# The collection is the 11,521 training tweets, encoded once. A new complaint is cleaned with the same `preprocess()`,
-# encoded with the same fitted representation, and compared with every tweet by **cosine similarity**. Both R2 and R4
-# vectors are L2-normalised (TF-IDF by default, MiniLM by `normalize_embeddings=True`), so cosine similarity is a
-# single matrix–vector product.
+# The old tweets are the 11,521 training tweets. A new query goes through the same `preprocess()`, then gets turned
+# into a vector with the same R2 or R4, and I rank all training tweets by cosine similarity and take the top 5.
 
 # %%
 from sklearn.preprocessing import normalize
@@ -47,9 +45,9 @@ def content_words(text):
 QUERIES = ["my flight got cancelled and nobody helped me", "lost my bags again", "crew was amazing, thank you"]
 
 # %% [markdown]
-# ## D.2 The three queries: R2 against R4
-# `shared words` lists the query's content words (stop words removed) that also appear in the result. A result with
-# no shared word was found by meaning only.
+# ## D.2 The three queries, R2 vs R4
+# The column "shared words" shows which words of the query also appear in the result. If it is empty ("-"), the result
+# was found only by meaning.
 
 # %%
 search_rows = []
@@ -82,9 +80,8 @@ summary_d.to_csv(RESULTS / "d_search_summary.csv")
 summary_d
 
 # %% [markdown]
-# ### Two extra paraphrase queries
-# The brief's queries share obvious keywords with many tweets (*cancelled*, *bags*, *thank you*), so both methods find
-# matching tweets. These two queries avoid the usual words on purpose, to test retrieval by meaning alone.
+# ### Two extra queries (my own)
+# The brief's queries have obvious keywords. I wanted to test queries that use different words than usual.
 
 # %%
 PARAPHRASES = ["my suitcase never showed up", "the attendants were so kind to my kids"]
@@ -103,11 +100,11 @@ with pd.option_context("display.max_colwidth", 115, "display.width", 250):
     display(paraphrase_results.set_index(["query", "representation", "rank"]))
 
 # %% [markdown]
-# ## D.3 Quantitative check: does the search group complaints by their cause?
+# ## D.3 A number for search quality
 #
-# For every negative **test** tweet whose `negativereason` is known (not *Can't Tell*), retrieve the top 5 training
-# tweets and measure the share of them with the **same** `negativereason` (label agreement@5, a proxy for precision@5).
-# A random pick would agree as often as the reason's share among negative training tweets (shown as the baseline).
+# For each negative test tweet with a known reason (not "Can't Tell") I take the top 5 training tweets and check how
+# many have the same `negativereason`. Random would give about the share of that reason in the data, I show that as
+# baseline.
 
 # %%
 neg_train_reasons = train_df.loc[train_df["airline_sentiment"] == "negative", "negativereason"]
@@ -151,7 +148,7 @@ display(agreement)
 per_reason.sort_values("test queries", ascending=False)
 
 # %% [markdown]
-# ## D.4 GloVe (R3): nearest neighbours and an analogy
+# ## D.4 GloVe nearest neighbours and analogies
 
 # %%
 neighbours = pd.DataFrame({w: [f"{n} ({s:.2f})" for n, s in glove.most_similar(w, topn=5)]
@@ -175,10 +172,10 @@ analogies.to_csv(RESULTS / "d_glove_analogies.csv", index=False)
 analogies.style.hide(axis="index")
 
 # %% [markdown]
-# ## D.5 Limitations of static embeddings, observed
+# ## D.5 Limitations of static embeddings
 #
-# **(a) One vector per word, whatever the meaning.** Airline names are ordinary English words. GloVe has one vector
-# for *united*, *delta*, *virgin* and *spirit*, learnt mostly from their non-airline uses.
+# **(a) One vector per word.** Airline names are also normal words (united, delta, virgin, spirit). GloVe has only one
+# vector for each and it mostly comes from the non-airline meaning.
 
 # %%
 polysemy = pd.DataFrame({w: [n for n, _ in glove.most_similar(w, topn=8)] for w in ["united", "delta", "virgin", "spirit"]},
@@ -187,8 +184,8 @@ polysemy.to_csv(RESULTS / "d_glove_polysemy.csv")
 polysemy
 
 # %% [markdown]
-# **(b) Opposite sentiment, near-identical vectors.** Words that appear in the same contexts get similar vectors even
-# when they mean the opposite, and averaging cannot see negation. The contextual model separates them much better.
+# **(b) Opposite words get similar vectors.** good and bad appear in similar contexts so their vectors are close.
+# And averaging can't handle "not". MiniLM separates them better.
 
 # %%
 PAIRS = [("good", "bad"), ("best", "worst"), ("love", "hate")]
@@ -213,78 +210,59 @@ display(word_sims.style.hide(axis="index"))
 sent_sims.style.hide(axis="index")
 
 # %% [markdown]
-# ## D.6 Analysis of Part D
+# ## D.6 Discussion
 #
-# **R2 against R4 on the three queries (D.2).**
+# **The three queries:**
+# - *"my flight got cancelled and nobody helped me"*: R2 matches words, so "Deborah helped me" (a positive tweet) comes
+#   4th just because of "helped". All 5 R4 results are cancellation complaints asking for help, which is the actual
+#   situation in the query.
+# - *"lost my bags again"*: both work well here (all 5 are Lost Luggage) because "lost" and "bags" are clear keywords.
+# - *"crew was amazing, thank you"*: R2's top 5 are all just "Thank you." - it only matched "thank you" and ignored
+#   crew/amazing. R4 gives 5 positive tweets praising the crew with different words (outstanding, fantastic, great).
+# - My extra query *"my suitcase never showed up"*: R2 returns "the pilot never showed up" (same words, different
+#   problem). R4 returns lost luggage tweets, one is "not my luggage" which has no word in common with the query.
+#   The second extra query was harder, R4 found tweets about attendants but 2 of 3 were negative, so it catches the
+#   topic more than the sentiment.
 #
-# * *"my flight got cancelled and nobody helped me"* – R2 ranks by overlapping words, so a short tweet that shares only
-#   *helped* ("Deborah helped me💁", **positive**) comes 4th, and only 3 of 5 results are negative. All 5 R4 results are
-#   negative cancellation complaints asking for help (*"can't speak to anyone. Help!"*, *"can you guys help?"*), which
-#   is the *situation* in the query, not just its words.
-# * *"lost my bags again"* – both methods do well (5/5 Lost Luggage), because the key words *lost* and *bags* are
-#   distinctive. R2 even returns *"you guys lost my luggage"* through the single word *lost*.
-# * *"crew was amazing, thank you"* – R2's top 5 are all the identical two-word tweet *"Thank you."* (cosine 0.319
-#   each, one of them labelled neutral): *thank you* dominates the TF-IDF vector and *crew* / *amazing* are not matched
-#   at all. R4 returns 5 positive tweets **praising a crew**, using different words: *outstanding*, *fantastic*,
-#   *great*, *rocked*.
-# * **Paraphrases (D.2 extra).** For *"my suitcase never showed up"* R2 returns *"the pilot never showed up"* – same
-#   words, different problem. R4 returns three Lost Luggage tweets, including *"not my luggage"*, which shares **no**
-#   content word with the query. The second paraphrase is harder for both: R4 finds tweets about attendants, but two of
-#   three are negative; a sentence encoder captures the *topic* (attendants) more strongly than the *sentiment*.
+# **Why R4 works by meaning:** in TF-IDF two tweets are similar only if they share words, and suitcase / luggage / bags
+# are completely separate columns. MiniLM was trained on a huge number of sentence pairs to put similar meanings close,
+# so synonyms end up near each other. You can also see it in the scores: R4's top results are 0.6 - 0.78, R2's are only
+# 0.2 - 0.37.
 #
-# **Why R4 retrieves by meaning.** TF-IDF similarity is non-zero only when two tweets share a word (or bigram), and
-# synonyms such as *suitcase / luggage / bags* or *amazing / outstanding / fantastic* are orthogonal dimensions. MiniLM
-# maps every tweet into one dense 384-d space; it was trained with a contrastive objective on ~1 billion sentence pairs
-# (question–answer, paraphrase, title–body) to put sentences that *mean* the same thing close together, and
-# self-attention lets each word's contribution depend on its context. Cosine scores show the difference in scale too:
-# R4's top results sit at 0.6–0.78, R2's at 0.2–0.37, because most of each sparse vector does not overlap.
+# **Label agreement@5 (1,565 test complaints):** R4 0.448, GloVe 0.323, TF-IDF 0.259, random 0.180. R4 is best for all
+# 9 reasons, e.g. Lost Luggage 0.61 vs 0.24 and Cancelled Flight 0.48 vs 0.18.
 #
-# **Measured over 1,565 negative test complaints (D.3).** The share of the top 5 neighbours that have the *same*
-# complaint reason is **0.448 for R4**, 0.323 for R3 GloVe and 0.259 for R2 TF-IDF, against 0.180 for a random pick.
-# R4 is best for every one of the 9 reasons, with the largest gains on *Lost Luggage* (0.61 vs 0.24),
-# *Late Flight* (0.55 vs 0.28) and *Cancelled Flight* (0.48 vs 0.18). Ranking 11,521 tweets takes under 1 ms per
-# query for all methods; MiniLM adds the time to encode the query (a few ms on this laptop).
+# **GloVe neighbours** look good: canceled (0.96), delayed, delays, suitcase, baggage. The analogy
+# delay : delayed :: cancel : ? gives "cancelled", which is correct. good : better :: bad : ? gives "worse" in 2nd
+# place. flight : pilot :: ship : ? did not work (no "captain").
 #
-# **GloVe neighbours and analogies (D.4).** Neighbours are sensible and show what static embeddings do well: spelling
-# variants (*canceled* 0.96), inflections (*delayed*, *delays*) and related objects (*suitcase*, *carry-on*,
-# *baggage*). The analogy *delay : delayed :: cancel : ?* is solved correctly (*cancelled*, 0.77) and
-# *good : better :: bad : ?* gives *worse* as 2nd (after *either*). *flight : pilot :: ship : ?* fails (*ships*,
-# *fictional*, *titanic* instead of *captain*): analogies work for frequent grammatical relations, less so for
-# semantic roles.
-#
-# **Limitations of static embeddings observed (D.5).**
-#
-# 1. **One vector for a word with several meanings.** *united*'s neighbours are football clubs (*manchester,
-#    liverpool, arsenal …*), *delta*'s are Greek letters, *virgin*'s relate to people and *spirit*'s to religion. On
-#    Twitter these words are mostly *not* airlines, so in our tweets the airline name contributes a vector that means
-#    something else. GloVe cannot tell *United lost my bag* from *Manchester United won*; MiniLM computes a different
-#    vector for *united* in each context.
-# 2. **Antonyms are neighbours.** *good / bad* have cosine 0.82: words used in the same contexts get similar vectors
-#    regardless of polarity. Averaged GloVe rates *"the flight was good"* and *"the flight was **not** good"* as 0.99
-#    similar – the average barely moves when one word is added, and *not* has no way to flip *good*. MiniLM gives 0.85
-#    (and 0.79 against 0.97 for *great / terrible*): still similar (same topic), but clearly separated. This is why R3
-#    is the weakest classifier in Part C and why R4 has the highest neutral F1.
-# 3. **Fixed vocabulary.** Words absent from GloVe get no vector (0.7 % of test tokens: *fleek*, *usairwaysfail*,
-#    *aadvantage*). Run-together hashtags are lost unless pre-processing splits them.
+# **Limitations I saw:**
+# 1. One vector per word: the neighbours of *united* are football clubs (manchester, liverpool, arsenal), *delta* gives
+#    Greek letters, *spirit* gives religious words. So in our tweets the airline name has a vector with a different
+#    meaning. MiniLM gives a different vector for "united" depending on the sentence.
+# 2. Antonyms are close: good / bad have cosine 0.82. With averaged GloVe, "the flight was good" and "the flight was
+#    not good" are 0.99 similar. MiniLM gives 0.85, still the same topic but more separated. This also explains why
+#    GloVe was the weakest classifier.
+# 3. Words not in GloVe get nothing (0.7% of test tokens, e.g. "fleek", "usairwaysfail").
 
 # %% [markdown]
 # ---
-# # Recommendation to the airline team
+# # Recommendation
 #
-# Deploy one shared `preprocess()` step and **a different representation for each task**.
+# My suggestion is to use the same `preprocess()` for everything but a different representation for each task.
 #
-# **Sentiment routing: TF-IDF (unigrams + bigrams) with balanced logistic regression.** It was the most accurate
-# option (accuracy 0.801, macro-F1 0.762, negative recall 0.837). It trains in under a second, runs on a plain CPU and
-# its weights can be audited (*the worst*, *on hold*). MiniLM scored one macro-F1 point lower but handles neutral,
-# negated and unseen phrasing better; fine-tuning it on the team's own labelled tweets is the natural next step.
+# **For sentiment: TF-IDF (unigrams + bigrams) + logistic regression.** It had the best results in my tests (accuracy
+# 0.801, macro-F1 0.762, negative recall 0.837). It trains in less than a second, runs on a normal CPU, and you can look
+# at the weights to see why it decided something. MiniLM was about one macro-F1 point lower but handles neutral tweets,
+# negations and new words better, so fine-tuning it on the airline's own tweets would be a good next step.
 #
-# **Similar-complaint search: MiniLM sentence embeddings with cosine similarity.** Here meaning matters more than
-# keywords. In the top five results MiniLM found complaints with the same cause 45 % of the time, against 26 % for
-# TF-IDF, and it retrieves paraphrases (*suitcase* → *luggage*). The cost is small: a 22 M-parameter model encoding a
-# tweet in about 0.5 ms on a laptop GPU, and 17 MB of vectors for 11,521 tweets, searched in under a millisecond.
+# **For finding similar complaints: MiniLM + cosine similarity.** Here meaning is more important than exact words. In
+# the top 5, MiniLM found complaints with the same reason 45% of the time vs 26% for TF-IDF, and it also finds
+# paraphrases (suitcase -> luggage). It is still cheap: a small 22M parameter model, around 0.5 ms per tweet on my
+# laptop, and about 17 MB of vectors for all 11,521 tweets, searched in under a millisecond.
 #
-# Averaged GloVe is not recommended: it was the weakest on both tasks. Keep stop words, because removing them lowered
-# macro-F1, most on negated tweets.
+# I would not use averaged GloVe, it was the weakest in both tasks. And I would keep stop words, because removing them
+# reduced macro-F1, especially for tweets with negation.
 
 # %%
 # Final record of the headline numbers used in the report

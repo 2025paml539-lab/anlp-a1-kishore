@@ -1,54 +1,41 @@
 # %% [markdown]
 # ---
-# # Part A – Problem formulation and EDA (M1)
+# # Part A - Problem formulation and EDA
 #
-# ## A.1 The business need as NLP tasks
+# ## A.1 What are the NLP tasks here?
 #
-# The customer experience team needs two things from each incoming tweet: *how does the customer feel* and *have we
-# seen this complaint before*. These map to two standard NLP tasks.
+# The airline team basically wants two things: know if a tweet is positive / neutral / negative, and find old tweets
+# that are similar to a new complaint.
 #
-# | | Task 1: Sentiment detection | Task 2: Finding similar complaints |
+# | | Sentiment detection | Similar complaints |
 # |---|---|---|
-# | **Task type** | Supervised **multi-class text classification** (3 classes, one label per tweet) | **Semantic search** (information retrieval / nearest-neighbour search over text embeddings) |
-# | **Input** | One raw tweet (string, ≤ 186 characters in this data) | One new complaint (free text) and the collection of past (training) tweets |
-# | **Output** | One label from {negative, neutral, positive} | The *k* = 5 most similar past tweets, ranked by cosine similarity, with their scores |
-# | **Learning** | Representation + logistic regression trained on labelled tweets | No training: embed the collection once, embed the query, rank by cosine similarity |
-# | **Business use** | Route negative tweets to agents first; track sentiment per airline | Show agents earlier, similar cases so they can reuse the resolution |
+# | Task type | Multi-class text classification (3 classes) | Semantic search (find nearest tweets by similarity) |
+# | Input | one tweet | a new complaint + all old (training) tweets |
+# | Output | negative / neutral / positive | top 5 most similar old tweets with cosine score |
 #
-# Pre-processing and tokenization (Part B) and text representation (Part C) are shared by both tasks.
+# Both tasks need the same cleaning (Part B) and the same kind of vectors (Part C).
 
 # %% [markdown]
-# ## A.2 Evaluation metrics
+# ## A.2 Metrics
 #
-# **Task 1 – classification.** The classes are imbalanced (about 63 % negative, see A.3), so accuracy alone is
-# misleading: a model that always predicts *negative* already scores about 63 % accuracy while being useless for
-# finding positive or neutral tweets (computed below).
+# **For classification** I use macro-F1 as the main metric and accuracy next to it. The data is imbalanced (around 63%
+# negative), so a model that always says "negative" already gets about 63% accuracy, which looks good but is useless.
+# Macro-F1 gives the same weight to each class so it catches this. I also check per-class F1 and the confusion matrix,
+# mainly to see if neutral gets mixed up with negative. Recall on negative is important for the airline because a missed
+# complaint is the costly mistake.
 #
-# | Metric | Role | Why |
-# |---|---|---|
-# | **Macro-F1** | **Primary** | Mean of the per-class F1 scores, each class weighted equally. Penalises a model that ignores the small positive and neutral classes |
-# | Accuracy | Secondary | Easy to explain to the business; reported because the brief asks for it, always next to macro-F1 |
-# | Per-class precision, recall, F1 | Diagnostic | Shows *which* class fails. For this team, recall on *negative* matters most (a missed complaint is a lost customer) |
-# | Confusion matrix | Diagnostic | Shows which classes are confused; neutral ↔ negative is expected to be the hardest pair |
-#
-# All classification metrics are computed on a held-out, **stratified** test set (same class proportions as the full
-# data), and the classifier uses `class_weight="balanced"` so the loss is not dominated by the negative class.
-#
-# **Task 2 – semantic search.** There are no human relevance judgements for this data, so two kinds of evidence are used:
-#
-# | Metric | How |
-# |---|---|
-# | **Qualitative relevance** of the top-5 results | For the three queries in the brief, read the results and judge whether they describe the same problem |
-# | **Label agreement@5** (proxy precision@5) | For each negative test tweet with a known `negativereason`, retrieve the top-5 training tweets and measure the share with the *same* `negativereason`. Higher means the search groups complaints by their actual cause |
-# | Query latency | Time to embed a query and rank the collection; matters for a live agent tool |
+# **For search** there are no relevance labels, so I do two things:
+# - read the top 5 results for the three queries given in the brief,
+# - a simple check using `negativereason`: for each negative test tweet I look at the top 5 results and count how many
+#   have the same reason (I call it label agreement@5). It is not perfect but gives a number to compare.
 
 # %% [markdown]
-# ## A.3 Exploratory data analysis
+# ## A.3 EDA
 #
 # ### Duplicates
-# Retweets and repeated tweets produce rows with identical text. If a tweet appears in both the training and the test
-# set, test scores are inflated (the model has already seen the answer), so duplicates are removed **before** the split.
-# Where copies of the same text carry *different* labels, the label is unreliable, so those texts are dropped entirely.
+# Some tweets are repeated (retweets etc). If the same tweet is in train and test, the test score becomes too optimistic,
+# so I remove duplicates before splitting. A few duplicates had different labels for the same text, I dropped those
+# completely since I can't trust the label.
 
 # %%
 df = raw[COLS].copy()
@@ -146,15 +133,13 @@ plt.show()
 length_stats
 
 # %% [markdown]
-# Negative tweets are longer (median 21 words against 14 for neutral and positive): customers explain what went wrong,
-# while thanks and questions are short. Length alone is therefore a weak sentiment signal that every representation
-# will pick up. Every tweet is short (at most 36 words, 186 characters), so the 256-token input limit of MiniLM in
-# Part C never truncates a tweet. Among negative tweets, *Customer Service Issue* and *Late Flight* dominate, and
-# 1,176 are *Can't Tell*, which matters for the search evaluation in Part D.
+# Negative tweets are longer (median 21 words vs 14 for the others), people explain what went wrong. All tweets are
+# short (max 36 words) so MiniLM's 256 token limit is never a problem. Most negative reasons are Customer Service Issue
+# and Late Flight, and 1,176 are "Can't Tell".
 
 # %% [markdown]
 # ### How noisy is the text?
-# Share of tweets containing each kind of noise the pre-processing in Part B must handle.
+# Percentage of tweets that have each type of noise.
 
 # %%
 NOISE_PATTERNS = {
@@ -177,7 +162,7 @@ noise.to_csv(RESULTS / "a_noise_profile.csv")
 noise
 
 # %% [markdown]
-# ### Five examples of noisy text to handle
+# ### Five noisy examples
 
 # %%
 EXAMPLES = [
@@ -198,9 +183,8 @@ noisy_examples
 # %% [markdown]
 # ## A.4 Train / test split
 #
-# One stratified 80 / 20 split, made once and reused by **every** experiment in Parts B–D, so that differences in the
-# results come only from the pre-processing, tokenizer or representation being compared. The search collection in
-# Part D is the training set; test tweets are only used as queries.
+# I make one stratified 80/20 split (seed 42) and use it for everything after this, so the comparisons are fair. For the
+# search in Part D the training tweets are the "old tweets" and test tweets are used as queries.
 
 # %%
 from sklearn.model_selection import train_test_split

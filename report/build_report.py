@@ -135,23 +135,22 @@ TABLES = {f.__name__: f for f in [tokenizers, rare_words, vocab_stages, results,
                                   agreement, glove, sims]}
 
 CSS = """
-@page { size: A4; margin: 13mm 13mm 12mm 13mm; }
-body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 8.7pt; line-height: 1.32; color: #111; }
-h1 { font-size: 14pt; margin: 0 0 2px 0; }
-h2 { font-size: 10.5pt; margin: 9px 0 3px 0; border-bottom: 1px solid #999; padding-bottom: 1px; }
-h3 { font-size: 9pt; margin: 6px 0 2px 0; }
-p { margin: 2px 0 4px 0; }
-ul, ol { margin: 2px 0 4px 0; padding-left: 16px; }
-li { margin: 0 0 1px 0; }
-table { border-collapse: collapse; margin: 3px 0 6px 0; font-size: 7.6pt; width: 100%; }
-th, td { border: 1px solid #bbb; padding: 1.5px 4px; text-align: left; vertical-align: top; }
-th { background: #eef1f5; }
-code { font-family: Menlo, monospace; font-size: 7.3pt; background: #f4f4f4; padding: 0 1px; }
+@page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+body { font-family: Calibri, Carlito, Arial, sans-serif; font-size: 10pt; line-height: 1.3; color: #000; }
+.title { text-align: center; margin-bottom: 8px; }
+.title h1 { font-size: 15pt; margin: 0 0 3px 0; }
+.title p { margin: 1px 0; font-size: 10.5pt; }
+h2 { font-size: 12pt; margin: 10px 0 4px 0; color: #1f3864; }
+p { margin: 3px 0 5px 0; text-align: justify; }
+ul, ol { margin: 2px 0 5px 0; padding-left: 18px; }
+li { margin: 0 0 2px 0; }
+table { border-collapse: collapse; margin: 4px 0 7px 0; font-size: 8.5pt; width: 100%; }
+th, td { border: 1px solid #000; padding: 2px 4px; text-align: left; vertical-align: top; }
+th { background: #d9e2f3; }
+code { font-family: Consolas, Menlo, monospace; font-size: 8.5pt; }
 img { max-width: 100%; }
-.sub { color: #444; font-size: 8.3pt; margin-bottom: 6px; }
-.fig { text-align: center; margin: 3px 0; }
-.caption { font-size: 7.6pt; color: #444; text-align: center; margin-top: 0; }
-.pb { page-break-before: always; }
+.fig { text-align: center; margin: 4px 0 0 0; }
+.caption { font-size: 9pt; text-align: center; font-style: italic; margin-top: 0; }
 """
 
 

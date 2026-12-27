@@ -1,23 +1,16 @@
 # %% [markdown]
 # ---
-# # Part B – Pre-processing and tokenization (M2)
+# # Part B - Pre-processing and tokenization
 #
-# ## B.0 A data problem found before cleaning: reason names pasted into the tweet text
+# ## B.0 Something strange in the data
 #
-# While exploring the text, the words *cancel*, *late* and *booking* never appear on their own. In the released file
-# every occurrence of the substring **cancel** was replaced by **"Cancelled Flight"**, every **late** by
-# **"Late Flight"** and every **booking** by **"Flight Booking Problems"** (three of the `negativereason` category
-# names). So *cancelled* became *"Cancelled Flightled"*, *later* became *"Late Flightr"*, *related* became
-# *"reLate Flightd"* and *rebooking* became *"reFlight Booking Problems"*. The other reason names (*Lost Luggage*,
-# *Customer Service Issue* ...) occur only a handful of times, as normal phrases, so they were not substituted.
-# Left alone, this would:
+# While looking at the tweets I noticed that the words "cancel", "late" and "booking" never appear normally. It looks
+# like the dataset replaced them with the reason names: "cancel" became "Cancelled Flight", "late" became "Late Flight"
+# and "booking" became "Flight Booking Problems". So "cancelled" shows up as "Cancelled Flightled", "later" as
+# "Late Flightr" and "rebooking" as "reFlight Booking Problems".
 #
-# * create hundreds of nonsense tokens (`flightled`, `flightr`, `flightd`) that no tokenizer or embedding knows;
-# * make the Part D query *"my flight got cancelled"* match nothing, and give GloVe no vector for the real word;
-# * add the word *flight* to tweets that never said it.
-#
-# The substitution is exactly reversible (replace the phrase by the original substring), so the first step of
-# `preprocess()` undoes it. The counts below are computed on the full de-duplicated data.
+# If I leave it like this, I get many junk words (flightled, flightr), and the query "my flight got cancelled" in Part D
+# would not match properly. Since the replacement can be reversed exactly, I fix it as the first cleaning step.
 
 # %%
 ARTIFACT_RX = re.compile(r"(cancelled flight|late flight|flight booking problems)", flags=re.IGNORECASE)
@@ -46,32 +39,29 @@ pd.DataFrame(
 )
 
 # %% [markdown]
-# ## B.1 The `preprocess(text)` function
+# ## B.1 The preprocess() function
 #
-# The pipeline is a list of small, named steps so that each one can be justified, inspected on its own (`trace()`
-# below) and switched on or off. Order matters: placeholders and emoticons must be handled **before** lower-casing and
-# punctuation removal (`:D` and `#UnitedFail` need their case and symbols), and contractions must be expanded
-# **before** stop-word removal so that *can't* survives as *can not*.
+# I wrote it as a list of small steps so I can check each one separately. Order matters, for example emoticons like
+# `:D` need to be handled before lowercasing and removing punctuation.
 #
-# | # | Step | Choice | Justification |
-# |---|---|---|---|
-# | 0 | Repair substitution | `Cancelled Flight` → `cancel`, `Late Flight` → `late`, `Flight Booking Problems` → `booking` | See B.0. Restores real words |
-# | 1 | HTML entities | `&amp;` → `&`, `&gt;` → `>` | 5 % of tweets contain them; otherwise `amp` becomes a frequent fake word |
-# | 2 | Unicode normalisation | NFKC, curly quotes → straight quotes, skin-tone modifiers dropped | `don’t` and `don't` must be the same token; full-width and ligature characters map to plain letters |
-# | 3 | URLs | replace with placeholder `<url>` | The link target is meaningless, but *that* a link is present is a signal (news, neutral info). GloVe Twitter has a vector for `<url>` |
-# | 4 | @mentions | replace with `<user>` | Every tweet starts with an airline handle. Keeping it would let the classifier learn *which airline* (US Airways is 78 % negative) instead of *what was said*, and would not generalise to new handles |
-# | 5 | Emoticons | `:)` → `smile`, `:(` → `sad`, `:/` → `annoyed`, `<3` → `love` … | Strong sentiment cues that punctuation removal would destroy |
-# | 6 | Emojis | `emoji.demojize`: 😡 → `enraged face`, 👍 → `thumbs up`; a run of the same emoji is cut to 2 first | Converting keeps their sentiment as ordinary words that every representation can use (removing would lose it). Without the cut, one tweet with 32 × 🙏 became 91 tokens |
-# | 7 | Hashtags | drop `#`, split CamelCase: `#UnitedFail` → `united fail` | Hashtags often carry the sentiment (`#fail`, `#love`); splitting turns one rare token into known words |
-# | 8 | Lower-casing | after 5–7 | Case adds little for sentiment here and doubles the vocabulary (`Thanks` / `thanks`). ALL-CAPS anger is partly lost; accepted trade-off |
-# | 9 | Contractions | `can't` → `can not`, `n't` → ` not`, `i'm` → `i am`, also `dont`, `cant`, `im` | Makes negation an explicit `not` token that survives tokenization and stop-word removal |
-# | 10 | Slang | `u` → `you`, `ur` → `your`, `pls` → `please`, `thx` → `thanks`, `ridic` → `ridiculous` … | Maps informal spellings onto the words the embeddings were trained on |
-# | 11 | Elongation | 3+ repeats → 2: `sooooo` → `soo`, `!!!` → `!` | Collapses unbounded variants into one form while keeping a trace of emphasis (`soo` ≠ `so`) and real double letters (`good`) |
-# | 12 | Numbers | → `<number>` | Flight numbers, times and prices are unique IDs with no sentiment; replacing them removes thousands of one-off tokens |
-# | 13 | Punctuation | keep `!` and `?`, drop the rest | `!` and `?` mark emotion and questions (questions are often neutral) |
-# | 14 | Tokenize | NLTK `TweetTokenizer` | Built for tweets: keeps `<user>`, `<url>`, `<3` and emoticons as single tokens |
-# | 15 | Stop words *(optional, off by default)* | NLTK English list **minus negations and intensifiers** | `not`, `no`, `nor`, `never`, `but`, `very`, `too` … change or strengthen sentiment and are kept. Off by default because TF-IDF bigrams (`not good`) and MiniLM need function words; tested in the Part C ablation |
-# | 16 | Lemmatization *(optional, off by default)* | spaCy `en_core_web_sm` | Merges `delays`/`delayed` → `delay`. Off by default: it removes tense (`was helpful` vs `is helpful`) and MiniLM works best on natural text; its effect on vocabulary is measured below |
+# | Step | What I do | Why |
+# |---|---|---|
+# | Fix substitution | "Cancelled Flight" -> cancel etc. | see B.0 |
+# | HTML entities | `&amp;` -> `&` | about 5% of tweets have these |
+# | Unicode | NFKC, curly quotes to normal quotes | so `don’t` and `don't` are the same |
+# | URLs | replace with `<url>` | the link itself means nothing, but having a link can be a hint |
+# | @mentions | replace with `<user>` | otherwise the model learns which airline (US Airways is mostly negative) instead of the actual text |
+# | Emoticons | `:)` -> smile, `:(` -> sad, `<3` -> love | they carry sentiment and would be lost when removing punctuation |
+# | Emojis | `emoji.demojize`, e.g. 😡 -> enraged face | keeps the meaning as normal words. I also cut long runs of the same emoji (one tweet had 32 🙏) |
+# | Hashtags | remove #, split CamelCase: #UnitedFail -> united fail | hashtags often have the sentiment |
+# | Lowercase | after the steps above | reduces vocabulary. We lose some ALL CAPS anger but it is ok |
+# | Contractions | can't -> can not, dont -> do not | so "not" is a separate token and is not lost |
+# | Slang | u -> you, thx -> thanks, ridic -> ridiculous | maps to normal words that embeddings know |
+# | Elongation | sooooo -> soo, !!! -> ! | 3 or more repeats become 2 |
+# | Numbers | -> `<number>` | flight numbers and times don't carry sentiment |
+# | Punctuation | keep only ! and ? | they show emotion / questions |
+# | Stop words (optional) | NLTK list but I keep not, no, never, but, very, too ... | removing "not" can flip the sentiment. Off by default, tested in Part C |
+# | Lemmatization (optional) | spaCy | off by default, I only check how much it reduces the vocabulary |
 
 # %%
 import emoji
@@ -228,8 +218,8 @@ def trace(text: str) -> pd.DataFrame:
 print(len(STOPWORDS), "stop words used;", "kept on purpose:", sorted(KEEP_WORDS & set(stopwords.words("english"))))
 
 # %% [markdown]
-# ### Unit checks
-# Each noise type from the brief, checked with an `assert` so a regression would stop the notebook.
+# ### Quick tests
+# Some small asserts to make sure each noise type is handled.
 
 # %%
 CHECKS = [
@@ -250,18 +240,17 @@ assert preprocess("the bags were delayed", lemmatize=True) == "the bag be delay"
 print("all", len(CHECKS) + 2, "checks passed")
 
 # %% [markdown]
-# ### Step-by-step trace of one tweet
+# ### Example: one tweet step by step
 
 # %%
 trace_example = train_df.loc[train_df["text"].str.contains("Cancelled Flightled") & train_df["text"].str.contains("#"), "text"].iloc[0]
 trace(trace_example)
 
 # %% [markdown]
-# ## B.2 Clean the whole dataset
+# ## B.2 Cleaning all tweets
 #
-# Three variants are kept: the **default** (used everywhere unless stated), **without stop words** (for the Part C
-# ablation) and **lemmatized** (to measure the effect on vocabulary). Everything after this point uses only the
-# training set to learn anything, the test set only to evaluate.
+# I keep three versions: default, without stop words (for the ablation in Part C) and lemmatized (only to compare
+# vocabulary size).
 
 # %%
 t0 = time.time()
@@ -279,8 +268,8 @@ empty = int((train_df["clean"].str.len() == 0).sum() + (test_df["clean"].str.len
 print("tweets that became empty:", empty)
 
 # %% [markdown]
-# ### Ten raw tweets next to their cleaned versions
-# Chosen so that every noise type in the brief appears at least once.
+# ### 10 raw tweets vs cleaned
+# I picked them so that each noise type shows up at least once.
 
 # %%
 SHOWCASE = [  # (pattern to find a training tweet, what it demonstrates)
@@ -308,8 +297,8 @@ with pd.option_context("display.max_colwidth", 140):
     display(before_after.style.set_properties(**{"text-align": "left", "white-space": "pre-wrap"}).hide(axis="index"))
 
 # %% [markdown]
-# ## B.3 Effect of each cleaning stage on the vocabulary
-# Word-level vocabulary (distinct `TweetTokenizer` tokens) on the **training set**. Raw text is only lower-cased.
+# ## B.3 Vocabulary after each step
+# Number of distinct words in the training set.
 
 # %%
 def vocab(texts, tok=str.split):
@@ -335,17 +324,14 @@ stage_vocab
 # %% [markdown]
 # ## B.4 Tokenizer comparison
 #
-# Three tokenizers on the cleaned training set (`clean`):
+# Three tokenizers on the cleaned training tweets:
+# - **Word-level** (NLTK TweetTokenizer): vocabulary is just the words in our training data, so any new word in the test
+#   set is unknown.
+# - **WordPiece** (bert-base-uncased): fixed vocab of 30,522 pieces. Unknown words are broken into pieces with `##`.
+# - **Byte-level BPE** (gpt2): fixed vocab of 50,257, works on bytes so it can encode anything. `Ġ` means a space before.
 #
-# * **Word-level** – NLTK `TweetTokenizer`. Its vocabulary is whatever distinct words the training set contains, so any
-#   word not seen in training is *out of vocabulary* (OOV) at test time.
-# * **WordPiece** – `bert-base-uncased`, fixed vocabulary of 30,522 pieces learned on Wikipedia and books.
-#   Unknown words are split into known pieces marked `##`; a character it has never seen becomes `[UNK]`.
-# * **Byte-level BPE** – `gpt2`, fixed vocabulary of 50,257 merges learned on web text, operating on **bytes**, so every
-#   possible string can be encoded and there is no unknown token at all. `Ġ` marks a preceding space.
-#
-# For the subword tokenizers two vocabulary figures are reported: the tokenizer's full vocabulary and how many distinct
-# pieces it actually uses on our training set. Unseen-word handling is measured on the **test set**.
+# For BERT and GPT-2 I report both the full vocab size and how many pieces actually appear in our tweets. Unknown words
+# are counted on the test set.
 
 # %%
 from transformers import AutoTokenizer
@@ -397,14 +383,12 @@ tok_compare.to_csv(RESULTS / "b_tokenizer_comparison.csv")
 tok_compare.T
 
 # %% [markdown]
-# For the word-level tokenizer "unknown" means *not seen in the training set* (the vectorizers in Part C would drop
-# it). For WordPiece it is the `[UNK]` token; for byte-level BPE it is zero by construction.
+# Note: for word-level, "unknown" means the word was not in the training set. For WordPiece it is `[UNK]`, and GPT-2
+# can't have unknowns.
 
 # %% [markdown]
-# ### Rare and misspelled words
-# Five words that occur in (or are typical of) the data: an elongated misspelling, a CamelCase hashtag, a correct but
-# domain-specific word, a common misspelling and a run-together hashtag. Each is shown as the tokenizers see it
-# (lower-cased, as in the cleaned set), with its training-set frequency for the word-level tokenizer.
+# ### Rare / misspelled words
+# Five words: an elongated typo, a CamelCase hashtag, a domain word, a common misspelling and a long joined hashtag.
 
 # %%
 RARE = ["delayyyyed", "#UnitedFail", "rebooked", "recieve", "#neverflyvirginforbusiness"]
@@ -427,9 +411,9 @@ rare_words.to_csv(RESULTS / "b_rare_words.csv", index=False)
 rare_words.style.hide(axis="index")
 
 # %% [markdown]
-# ### Placeholders and emoji words under the subword tokenizers
-# The placeholders were chosen for the word-level pipeline and GloVe Twitter (which has vectors for `<user>`, `<url>`,
-# `<number>`). Subword tokenizers do not know them and split them into pieces, which adds about two tokens per mention.
+# ### How the subword tokenizers see my placeholders
+# BERT and GPT-2 don't know `<user>` or `<url>` so they split them into 3 pieces. This is part of why they produce more
+# tokens per tweet.
 
 # %%
 pd.DataFrame({name: [" ".join(t.tokenize(x)) for x in ["<user>", "<url>", "<number>", "enraged face"]]
@@ -437,41 +421,27 @@ pd.DataFrame({name: [" ".join(t.tokenize(x)) for x in ["<user>", "<url>", "<numb
              index=["<user>", "<url>", "<number>", "enraged face"])
 
 # %% [markdown]
-# ## B.5 Which tokenizer handles unseen words best, and why
+# ## B.5 Which tokenizer handles unseen words best?
 #
-# **Vocabulary size.** The word-level vocabulary is built from the training data: 9,802 distinct tokens after
-# cleaning (14,766 on the raw text, so `preprocess()` alone removes a third of the vocabulary, mostly one-off handles,
-# URLs, numbers and elongations). The subword tokenizers have fixed vocabularies of 30,522 (WordPiece) and 50,257
-# (byte-level BPE) learned on general text, but use only about 8,300–8,600 distinct pieces on our tweets, *fewer*
-# than the word-level vocabulary, because rare words are composed from shared pieces instead of getting an entry each.
+# **Vocabulary:** after cleaning the word-level vocabulary is 9,802 (it was 14,766 on raw text, so cleaning removes
+# about a third). BERT and GPT-2 have big fixed vocabularies but on our tweets they use only about 8,300 - 8,600
+# different pieces, because rare words are built from common pieces.
 #
-# **Tokens per tweet.** Subwords cost about 25 % more tokens per tweet (23.7 against 18.9). Part of that is the
-# placeholders: `<user>` becomes `< user >` (3 pieces) because neither subword vocabulary knows it. The rest is rare
-# words being split. For a Transformer this means longer inputs, but tweets are short enough (max 58 pieces) that it
-# does not matter here.
+# **Tokens per tweet:** subword tokenizers give about 25% more tokens (23.7 vs 18.9). Partly because of the
+# placeholders, partly because rare words get split. Tweets are short so it is not a problem.
 #
-# **Unseen words.** This is the decisive difference.
+# **Unseen words:** this is the main difference.
+# - Word-level: 30.1% of test tweets have at least one word not seen in training. BoW and TF-IDF just ignore those
+#   words. All my 5 rare words are unseen for it.
+# - WordPiece: no `[UNK]` in the test set. It splits words into known pieces and the first piece usually keeps the
+#   meaning, e.g. `delay ##y ##y ##yed`, `re ##book ##ed`.
+# - Byte-level BPE: can never have an unknown token. Splits are sometimes nicer (`# united fail`) but sometimes weird
+#   (`rec ieve`).
 #
-# * **Word-level**: 2.27 % of test tokens, and **30.1 % of test tweets**, contain at least one word never seen in
-#   training. BoW and TF-IDF in Part C silently drop such words. Misspellings, elongations and run-together hashtags
-#   (`delayyyyed`, `#unitedfail`, `recieve`, `#neverflyvirginforbusiness`) are all unseen: each would be a new,
-#   unrelated vocabulary entry or lost.
-# * **WordPiece**: no `[UNK]` at all on the test set. Unknown words are split into known pieces, and the first piece is
-#   usually the meaningful stem: `delay ##y ##y ##yed`, `re ##book ##ed`, `# never ##fly ##vir ##gin ...`. It falls
-#   back to `[UNK]` only for characters outside its vocabulary (rare symbols or emojis it has not seen), which our
-#   emoji-to-words step removes.
-# * **Byte-level BPE**: unknown tokens are impossible because any byte sequence can be encoded. Its splits follow
-#   frequent English chunks and are often cleaner (`# united fail`, `# never fly v irgin for business`), but it also
-#   produces odd pieces (`rec ieve`, `en raged`) and spaces are part of tokens (`Ġface`), so the same word has two forms
-#   depending on its position.
+# So I think **byte-level BPE handles unseen words best** since it can never fail, with WordPiece very close. Both are
+# much better than word-level. This is also why MiniLM (which uses WordPiece) can still understand "delayyyyed".
+# For BoW / TF-IDF / GloVe we still need whole words, so for them the cleaning steps are what help with unseen words.
 #
-# **Conclusion.** Byte-level BPE handles unseen words best in the strict sense – it can never fail and needs no
-# `[UNK]` – with WordPiece a close second on this cleaned English text. Both beat the word-level tokenizer, for which
-# almost a third of test tweets contain an out-of-vocabulary word. Subword tokenization is why the contextual model in
-# Part C (MiniLM uses WordPiece) can still read `delayyyyed` as *delay*. The word-level tokenizer remains the right
-# input for BoW, TF-IDF and GloVe, which need whole words; for them, the cleaning steps (elongation, slang, hashtag
-# splitting, substitution repair) are what reduce the unseen-word problem.
-#
-# **Lemmatization** (vocabulary 9,802 → 8,101, −17 %) and **stop-word removal** (tokens per tweet 18.9 → 11.7, −38 %)
-# are measured above. Both stay switched off by default; stop-word removal is tested on classification in the Part C
-# ablation.
+# Lemmatization reduces vocabulary by 17% and stop word removal cuts tokens per tweet from 18.9 to 11.7. I keep both
+# off by default.
+
